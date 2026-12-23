@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.80"
+        android:scaleY="0.80">
+        <!-- Back page representing underlying screen/page -->
+        <path
+            android:fillColor="#666666"
+            android:pathData="M31,26 L63,26 C65.2,26 67,27.8 67,30 L67,69 C67,71.2 65.2,73 63,73 L31,73 C28.8,73 27,71.2 27,69 L27,30 C27,27.8 28.8,26 31,26 Z" />
+        <!-- Subtle lines on back page -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.50"
+            android:pathData="M33,36 h10 v2.8 h-10 z M33,43.5 h8 v2.8 h-8 z M33,51 h8 v2.8 h-8 z M33,58.5 h6 v2.8 h-6 z" />
+        <!-- Front overlay sheet (offset down-right) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M45,35 L77,35 C79.2,35 81,36.8 81,39 L81,78 C81,80.2 79.2,82 77,82 L45,82 C42.8,82 41,80.2 41,78 L41,39 C41,36.8 42.8,35 45,35 Z" />
+        <!-- Inner border accent on front sheet -->
+        <path
+            android:strokeColor="#141414"
+            android:strokeWidth="2.6"
+            android:pathData="M47,40 L75,40 C76.1,40 77,40.9 77,42 L77,75 C77,76.1 76.1,77 75,77 L47,77 C45.9,77 45,76.1 45,75 L45,42 C45,40.9 45.9,40 47,40 Z" />
+        <!-- Crescent moon (sleep motif) -->
+        <path
+            android:fillColor="#141414"
+            android:pathData="M67.88,65.10 A10.5,10.5 0 1,0 56.12,49.40 A10.5,10.5 0 0,1 67.88,65.10 Z" />
+        <!-- Small 4-point star sparkle -->
+        <path
+            android:fillColor="#141414"
+            android:pathData="M68.5,45.5 L69.7,48.9 L73.1,50.1 L69.7,51.3 L68.5,54.7 L67.3,51.3 L63.9,50.1 L67.3,48.9 Z" />
+    </group>
+</vector>

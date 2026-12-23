@@ -2,21 +2,27 @@ package dev.sleepoverlay;
 
 import android.graphics.RectF;
 
+import java.util.Locale;
+
 /** Computes destination bounds for placing an overlay image onto a screen canvas. */
 public final class OverlayLayout {
 
     public enum FitMode {
-        FILL("fill", "Fill (crop edges)"),
-        FIT("fit", "Fit (show whole)"),
-        CENTER("center", "Center (1:1)"),
-        STRETCH("stretch", "Stretch");
+        FILL("fill", "Fill (crop edges)", "Fill", "Crops edges to fill the screen"),
+        FIT("fit", "Fit (show whole)", "Fit", "Fits the whole image inside the screen"),
+        CENTER("center", "Center (1:1)", "Center", "Keeps original size centered on screen"),
+        STRETCH("stretch", "Stretch", "Stretch", "Stretches to match the exact screen size");
 
         public final String key;
         public final String label;
+        public final String shortLabel;
+        public final String hint;
 
-        FitMode(String key, String label) {
+        FitMode(String key, String label, String shortLabel, String hint) {
             this.key = key;
             this.label = label;
+            this.shortLabel = shortLabel;
+            this.hint = hint;
         }
 
         public static FitMode fromKey(String key) {
@@ -82,5 +88,31 @@ public final class OverlayLayout {
                 return new Bounds(left, top, left + w, top + h);
             }
         }
+    }
+
+    public static String stripPngExtension(String name) {
+        if (name == null) return "";
+        if (name.toLowerCase(Locale.ROOT).endsWith(".png")) {
+            return name.substring(0, name.length() - 4);
+        }
+        return name;
+    }
+
+    public static String formatFileSize(long bytes) {
+        if (bytes < 1024L) return bytes + " B";
+        long kb = Math.round(bytes / 1024.0);
+        if (kb < 1024L) return kb + " KB";
+        return String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    public static String sanitizeFileName(String raw, long fallbackTimestamp) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return "overlay_" + fallbackTimestamp + ".png";
+        }
+        String clean = raw.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
+        if (clean.isEmpty()) {
+            return "overlay_" + fallbackTimestamp + ".png";
+        }
+        return clean.toLowerCase(Locale.ROOT).endsWith(".png") ? clean : clean + ".png";
     }
 }

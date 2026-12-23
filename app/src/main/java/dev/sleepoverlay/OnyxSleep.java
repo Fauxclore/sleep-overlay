@@ -3,7 +3,6 @@ package dev.sleepoverlay;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.PowerManager;
 
 import java.io.File;
@@ -37,7 +36,6 @@ final class OnyxSleep {
         if (power != null && !power.isInteractive()) {
             return false;
         }
-        c.sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(picture)));
         c.sendBroadcast(new Intent(ACTION)
                 .putExtra("type", TYPE_SLEEP)
                 .putExtra("file", picture.getAbsolutePath())

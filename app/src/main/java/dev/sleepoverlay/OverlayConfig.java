@@ -2,39 +2,44 @@ package dev.sleepoverlay;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Environment;
 
 import java.io.File;
 import java.io.IOException;
 
-/** Persistent configuration and status for Sleep Overlay. */
+/** Persistent configuration and app-private storage paths for Sleep Overlay. */
 final class OverlayConfig {
     private static final String PREFS = "sleep_overlay_prefs";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_FIT_MODE = "fit_mode";
-    private static final String KEY_OVERLAY_FOLDER = "overlay_folder";
     private static final String KEY_SELECTED_FILE = "selected_file";
-    private static final String KEY_EXPORT_PATH = "export_path";
     private static final String KEY_APPLIED_PATH = "applied_path";
+    private static final String KEY_LAST_SIGNATURE = "last_signature";
     private static final String KEY_LAST_STATUS = "last_status";
     private static final String KEY_LAST_TIME = "last_time";
 
-    static final String DEFAULT_OVERLAY_FOLDER =
-            new File(Environment.getExternalStorageDirectory(), "SleepOverlay").getAbsolutePath();
-    static final String DEFAULT_EXPORT_PATH =
-            new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "sleep_overlay.png").getAbsolutePath();
+    private static final String OVERLAYS_DIR_NAME = "overlays";
+    private static final String EXPORT_FILE_NAME = "sleep_overlay.png";
+
     static final long DEBOUNCE_MS = 900L;
     static final long MIN_SCREENSHOT_INTERVAL_MS = 1100L;
 
     private final SharedPreferences prefs;
+    private final File overlayDir;
+    private final File exportFile;
 
     OverlayConfig(Context c) {
-        this.prefs = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Context app = c.getApplicationContext();
+        this.prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        this.overlayDir = new File(app.getFilesDir(), OVERLAYS_DIR_NAME);
+        File ext = app.getExternalFilesDir(null);
+        File exportDir = (ext != null) ? ext : app.getFilesDir();
+        this.exportFile = new File(exportDir, EXPORT_FILE_NAME);
+        ensureFolderReady(this.overlayDir);
+        ensureFolderReady(exportDir);
     }
 
-    static void ensureFolderReady(String folderPath) {
-        if (folderPath == null || folderPath.trim().isEmpty()) return;
-        File dir = new File(folderPath.trim());
+    static void ensureFolderReady(File dir) {
+        if (dir == null) return;
         if (!dir.exists()) {
             dir.mkdirs();
         }
@@ -48,11 +53,29 @@ final class OverlayConfig {
         }
     }
 
-    boolean isEnabled() {
+    File overlayDir() {
+        ensureFolderReady(overlayDir);
+        return overlayDir;
+    }
+
+    File exportFile() {
+        ensureFolderReady(exportFile.getParentFile());
+        return exportFile;
+    }
+
+    String exportPath() {
+        return exportFile.getAbsolutePath();
+    }
+
+    /**
+     * When true, captures a screenshot and places the overlay PNG on top.
+     * When false, skips screenshots and places the overlay PNG on a white background.
+     */
+    boolean isScreenshotEnabled() {
         return prefs.getBoolean(KEY_ENABLED, true);
     }
 
-    void setEnabled(boolean v) {
+    void setScreenshotEnabled(boolean v) {
         prefs.edit().putBoolean(KEY_ENABLED, v).apply();
     }
 
@@ -64,31 +87,18 @@ final class OverlayConfig {
         prefs.edit().putString(KEY_FIT_MODE, mode.key).apply();
     }
 
-    String overlayFolder() {
-        String s = prefs.getString(KEY_OVERLAY_FOLDER, DEFAULT_OVERLAY_FOLDER);
-        return (s == null || s.trim().isEmpty()) ? DEFAULT_OVERLAY_FOLDER : s.trim();
-    }
-
-    void setOverlayFolder(String path) {
-        prefs.edit().putString(KEY_OVERLAY_FOLDER, path == null ? "" : path.trim()).apply();
-    }
-
+    /** Returns the selected overlay file name inside overlayDir, or empty string for Shuffle (random). */
     String selectedFile() {
         String s = prefs.getString(KEY_SELECTED_FILE, "");
-        return s == null ? "" : s.trim();
+        if (s == null || s.trim().isEmpty()) return "";
+        return new File(s.trim()).getName();
     }
 
-    void setSelectedFile(String path) {
-        prefs.edit().putString(KEY_SELECTED_FILE, path == null ? "" : path.trim()).apply();
-    }
-
-    String exportPath() {
-        String s = prefs.getString(KEY_EXPORT_PATH, DEFAULT_EXPORT_PATH);
-        return (s == null || s.trim().isEmpty()) ? DEFAULT_EXPORT_PATH : s.trim();
-    }
-
-    void setExportPath(String path) {
-        prefs.edit().putString(KEY_EXPORT_PATH, path == null ? "" : path.trim()).apply();
+    void setSelectedFile(String nameOrPath) {
+        String clean = (nameOrPath == null || nameOrPath.trim().isEmpty())
+                ? ""
+                : new File(nameOrPath.trim()).getName();
+        prefs.edit().putString(KEY_SELECTED_FILE, clean).apply();
     }
 
     String appliedPath() {
@@ -97,6 +107,14 @@ final class OverlayConfig {
 
     void setAppliedPath(String path) {
         prefs.edit().putString(KEY_APPLIED_PATH, path == null ? "" : path).apply();
+    }
+
+    String lastSignature() {
+        return prefs.getString(KEY_LAST_SIGNATURE, "");
+    }
+
+    void setLastSignature(String sig) {
+        prefs.edit().putString(KEY_LAST_SIGNATURE, sig == null ? "" : sig).apply();
     }
 
     String lastStatus() {

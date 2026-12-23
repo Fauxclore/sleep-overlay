@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Sleep Overlay</string>
     <string name="service_label">Global Sleep Overlay</string>
-    <string name="service_description">Captures the screen when idle and overlays a transparent PNG onto Boox sleep screen.</string>
+    <string name="service_description">Updates your Boox sleep screen with your chosen transparent PNG over a screenshot or white background.</string>
 </resources>
