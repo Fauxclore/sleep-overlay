@@ -11,6 +11,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -99,6 +100,7 @@ public final class MainActivity extends Activity {
     private void render() {
         root.removeAllViews();
 
+        boolean hasFiles = Environment.isExternalStorageManager();
         boolean hasService = SleepOverlayService.instance != null;
         boolean screenshotOn = cfg.isScreenshotEnabled();
         List<File> pngs = OverlayCompositor.listOverlayPngs(cfg.overlayDir());
@@ -121,20 +123,36 @@ public final class MainActivity extends Activity {
         subtitle.setPadding(0, dp(4), 0, dp(16));
         root.addView(subtitle);
 
-        // Setup prompt (only shown when Accessibility service isn't enabled)
-        if (!hasService) {
+        // Setup prompt (only shown when required permissions/service aren't enabled)
+        if (!hasFiles || !hasService) {
             LinearLayout setup = cardBox(dp(1), Color.BLACK);
-            setup.addView(sectionTitle("Auto-Update Setup", 0));
-            TextView setupNote = makeText(
-                    screenshotOn
-                            ? "Enable Global Sleep Overlay in Accessibility settings to capture screenshots automatically."
-                            : "Enable Global Sleep Overlay in Accessibility settings to rotate images automatically when sleeping.",
-                    13, false);
-            setupNote.setTextColor(Color.rgb(60, 60, 60));
-            setupNote.setPadding(0, dp(4), 0, dp(12));
-            setup.addView(setupNote);
-            setup.addView(styledButton("Open Accessibility Settings", true, () ->
-                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))));
+            setup.addView(sectionTitle("Setup Required", 4));
+            if (!hasFiles) {
+                TextView filesNote = makeText(
+                        "Grant All Files Access so Sleep Overlay can update the hidden sleep screen image that Boox reads.",
+                        13, false);
+                filesNote.setTextColor(Color.rgb(60, 60, 60));
+                filesNote.setPadding(0, 0, 0, dp(8));
+                setup.addView(filesNote);
+                LinearLayout.LayoutParams btnLp = marginBottom(hasService ? 0 : 12);
+                setup.addView(styledButton("Grant All Files Access", true, () -> {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                }), btnLp);
+            }
+            if (!hasService) {
+                TextView setupNote = makeText(
+                        screenshotOn
+                                ? "Enable Global Sleep Overlay in Accessibility settings to capture screenshots automatically."
+                                : "Enable Global Sleep Overlay in Accessibility settings to rotate images automatically when sleeping.",
+                        13, false);
+                setupNote.setTextColor(Color.rgb(60, 60, 60));
+                setupNote.setPadding(0, 0, 0, dp(8));
+                setup.addView(setupNote);
+                setup.addView(styledButton("Open Accessibility Settings", hasFiles, () ->
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))));
+            }
             root.addView(setup, marginBottom(16));
         }
 

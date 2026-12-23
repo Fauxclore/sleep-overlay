@@ -29,7 +29,8 @@ final class OnyxSleep {
     }
 
     static boolean apply(Context c, File picture) {
-        if (!present(c) || picture == null || !picture.isFile() || picture.length() > MAX_BYTES) {
+        if (!present(c) || picture == null || !picture.isFile()
+                || picture.length() <= 0 || picture.length() > MAX_BYTES) {
             return false;
         }
         PowerManager power = c.getSystemService(PowerManager.class);

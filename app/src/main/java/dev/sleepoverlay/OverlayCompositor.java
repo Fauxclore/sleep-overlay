@@ -139,7 +139,7 @@ final class OverlayCompositor {
         }
 
         File outFile = cfg.exportFile();
-        boolean existedBefore = outFile.isFile();
+        boolean existedBefore = outFile.isFile() && outFile.length() > 0;
         AtomicFile atomic = new AtomicFile(outFile);
         FileOutputStream fos = null;
         try {

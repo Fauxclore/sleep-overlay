@@ -2,11 +2,12 @@ package dev.sleepoverlay;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Environment;
 
 import java.io.File;
 import java.io.IOException;
 
-/** Persistent configuration and app-private storage paths for Sleep Overlay. */
+/** Persistent configuration and storage paths for Sleep Overlay. */
 final class OverlayConfig {
     private static final String PREFS = "sleep_overlay_prefs";
     private static final String KEY_ENABLED = "enabled";
@@ -18,7 +19,13 @@ final class OverlayConfig {
     private static final String KEY_LAST_TIME = "last_time";
 
     private static final String OVERLAYS_DIR_NAME = "overlays";
-    private static final String EXPORT_FILE_NAME = "sleep_overlay.png";
+    /**
+     * Hidden dotfile inside Pictures/: Boox's com.onyx receiver copies any broadcast path into
+     * /storage/emulated/0/Pictures/<basename> (and refuses to read Android/data/, creating a 0-byte
+     * file, nor overwrite if the destination already exists). Writing directly to this single
+     * dotfile keeps updates in place while MediaStore/Gallery skip dotfiles completely.
+     */
+    private static final String EXPORT_FILE_NAME = ".sleep_overlay.png";
 
     static final long DEBOUNCE_MS = 900L;
     static final long MIN_SCREENSHOT_INTERVAL_MS = 1100L;
@@ -31,11 +38,9 @@ final class OverlayConfig {
         Context app = c.getApplicationContext();
         this.prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         this.overlayDir = new File(app.getFilesDir(), OVERLAYS_DIR_NAME);
-        File ext = app.getExternalFilesDir(null);
-        File exportDir = (ext != null) ? ext : app.getFilesDir();
-        this.exportFile = new File(exportDir, EXPORT_FILE_NAME);
+        File picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES);
+        this.exportFile = new File(picturesDir, EXPORT_FILE_NAME);
         ensureFolderReady(this.overlayDir);
-        ensureFolderReady(exportDir);
     }
 
     static void ensureFolderReady(File dir) {
@@ -59,7 +64,10 @@ final class OverlayConfig {
     }
 
     File exportFile() {
-        ensureFolderReady(exportFile.getParentFile());
+        File parent = exportFile.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
         return exportFile;
     }
 
